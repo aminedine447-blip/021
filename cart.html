@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>سلة المشتريات</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Tahoma;
+}
+
+body{
+    background:linear-gradient(135deg,#0f172a,#1e293b,#334155);
+    color:white;
+    padding:20px;
+}
+
+.container{
+    max-width:900px;
+    margin:auto;
+}
+
+.section{
+    background:rgba(255,255,255,0.08);
+    padding:20px;
+    border-radius:15px;
+    margin-bottom:20px;
+}
+select{
+    width:100%;
+    padding:12px;
+    margin:8px 0;
+    border:none;
+    border-radius:10px;
+    font-size:16px;
+}
+
+.product{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background:rgba(255,255,255,0.12);
+    padding:10px;
+    border-radius:10px;
+    margin-bottom:10px;
+}
+
+button{
+    padding:6px 10px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+.plus{background:#22c55e;color:white;}
+.minus{background:#f59e0b;color:white;}
+.del{background:#ef4444;color:white;}
+
+input, textarea{
+    width:100%;
+    padding:10px;
+    margin:5px 0;
+    border-radius:10px;
+    border:none;
+}
+
+.total{
+    font-size:18px;
+    margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>🛒 سلة المشتريات</h2>
+
+<!-- المنتجات -->
+<div class="section">
+<h3>📦 المنتجات</h3>
+<div id="cart"></div>
+
+<div class="total">
+💰 السعر الكلي: <span id="totalPrice">0</span> دج <br>
+📈 الربح: <span id="totalProfit">0</span> دج
+</div>
+</div>
+
+<!-- معلومات الزبون -->
+<div class="section">
+<h3>👤 معلومات الزبون</h3>
+
+<input id="orderName" placeholder="اسم الطلبية">
+<input id="customerName" placeholder="اسم الزبون">
+<input id="phone" placeholder="رقم الهاتف">
+<input id="wilaya" placeholder="الولاية">
+<input id="commune" placeholder="البلدية">
+<textarea id="extra" placeholder="معلومات إضافية (اختياري)"></textarea>
+<h3>💳 حالة الدفع</h3>
+
+<select id="paymentStatus">
+    <option value="الدفع عند الاستلام">الدفع عند الاستلام</option>
+    <option value="غير مدفوع"> مدفوع قبل الاستلام</option>
+</select>
+
+<h3>نوع التوصيل</h3>
+
+<select id="deliveryType">
+    <option value="مكتب">مكتب</option>
+    <option value="منزل">منزل</option>
+</select>
+
+<input
+id="deliveryAddress"
+placeholder="اكتب اسم المكتب أو عنوان المنزل">
+
+<button onclick="confirmOrder()" 
+style="background:#10b981;color:white;width:100%;margin-top:10px;border:none;padding:10px;border-radius:10px;cursor:pointer;">
+📩 تأكيد الطلب
+</button>
+
+</div>
+
+</div>
+
+<script>
+
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+/* عرض السلة */
+function renderCart(){
+
+    let container = document.getElementById("cart");
+    container.innerHTML = "";
+
+    let total = 0;
+    let profit = 0;
+
+    cart.forEach((p, i)=>{
+
+        total += p.price * p.qty;
+        profit += p.profit * p.qty;
+
+        container.innerHTML += `
+        <div class="product">
+
+            <div>
+                <b>${p.name}</b><br>
+                💰 ${p.price} دج
+            </div>
+
+            <div>
+                <button class="minus" onclick="minusQty(${i})">➖</button>
+                <span>${p.qty}</span>
+                <button class="plus" onclick="plusQty(${i})">➕</button>
+            </div>
+
+            <button class="del" onclick="removeItem(${i})">🗑</button>
+
+        </div>
+        `;
+    });
+
+    document.getElementById("totalPrice").innerText = total;
+    document.getElementById("totalProfit").innerText = profit;
+}
+
+/* زيادة كمية */
+function plusQty(i){
+    cart[i].qty++;
+    save();
+    renderCart();
+}
+
+/* نقصان كمية */
+function minusQty(i){
+    if(cart[i].qty > 1){
+        cart[i].qty--;
+    }
+    save();
+    renderCart();
+}
+
+/* حذف */
+function removeItem(i){
+    cart.splice(i,1);
+    save();
+    renderCart();
+}
+
+/* حفظ */
+function save(){
+    localStorage.setItem("cart", JSON.stringify(cart));
+}
+
+/* تأكيد الطلب */
+function confirmOrder(){
+
+    if(cart.length === 0){
+        alert("السلة فارغة");
+        return;
+    }
+
+    let orders = JSON.parse(localStorage.getItem("orders")) || [];
+
+    let order = {
+        id: Date.now(),
+
+        products: cart,
+
+        orderName: document.getElementById("orderName").value,
+
+        customerName: document.getElementById("customerName").value,
+
+        phone: document.getElementById("phone").value,
+
+        wilaya: document.getElementById("wilaya").value,
+
+        commune: document.getElementById("commune").value,
+
+        extra: document.getElementById("extra").value,
+
+        deliveryType: document.getElementById("deliveryType").value,
+
+        deliveryAddress: document.getElementById("deliveryAddress").value,
+
+        paymentStatus: document.getElementById("paymentStatus").value,
+
+        total: Number(document.getElementById("totalPrice").innerText),
+
+        profit: Number(document.getElementById("totalProfit").innerText),
+
+        date: new Date().toLocaleString()
+    };
+
+    orders.push(order);
+
+    localStorage.setItem("orders", JSON.stringify(orders));
+
+    localStorage.removeItem("cart");
+
+    alert("تم تأكيد الطلب بنجاح ✅");
+
+    window.location.href = "orders.html";
+}
+
+/* تشغيل */
+renderCart();
+
+</script>
+<a href="dd.html">
+  <button>العودة إلى الصفحة الرئيسية</button>
+</a>
+</body>
+</html>

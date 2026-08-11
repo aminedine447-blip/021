@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الطلبات المكتملة</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Tahoma,Arial,sans-serif;
+}
+
+body{
+    background:linear-gradient(135deg,#0f172a,#1e293b,#334155);
+    min-height:100vh;
+    color:white;
+    padding:25px;
+}
+
+.header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    margin-bottom:25px;
+}
+
+.header h1{
+    font-size:30px;
+}
+
+.home-btn{
+    background:#22c55e;
+    color:white;
+    border:none;
+    padding:12px 22px;
+    border-radius:12px;
+    cursor:pointer;
+    font-size:16px;
+    font-weight:bold;
+    transition:.3s;
+}
+
+.home-btn:hover{
+    background:#16a34a;
+}
+
+.counter{
+    background:rgba(255,255,255,.08);
+    backdrop-filter:blur(15px);
+    padding:12px 18px;
+    border-radius:12px;
+    border:1px solid rgba(255,255,255,.1);
+}
+
+.toolbar{
+    display:flex;
+    flex-wrap:wrap;
+    gap:15px;
+    background:rgba(255,255,255,.08);
+    backdrop-filter:blur(15px);
+    padding:20px;
+    border-radius:18px;
+    margin-bottom:25px;
+}
+
+.search-box{
+    flex:1;
+    min-width:250px;
+}
+
+.search-box input{
+    width:100%;
+    padding:12px;
+    border:none;
+    outline:none;
+    border-radius:10px;
+    font-size:15px;
+}
+
+.toolbar button{
+    border:none;
+    color:white;
+    padding:12px 18px;
+    border-radius:10px;
+    cursor:pointer;
+    font-weight:bold;
+    transition:.3s;
+}
+
+.toolbar button:hover{
+    transform:translateY(-2px);
+}
+
+.duration-btn{
+    background:#0ea5e9;
+}
+
+.date-btn{
+    background:#6366f1;
+}
+
+.price-btn{
+    background:#f59e0b;
+}
+
+.profit-btn{
+    background:#10b981;
+}
+
+#completedOrders{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(350px,1fr));
+    gap:20px;
+}
+
+.order-card{
+    background:rgba(255,255,255,.08);
+    backdrop-filter:blur(18px);
+    border-radius:18px;
+    padding:20px;
+    border:1px solid rgba(255,255,255,.12);
+}
+
+.order-card h3{
+    color:#38bdf8;
+    margin-bottom:15px;
+}
+
+.order-card p{
+    margin:8px 0;
+}
+
+.buttons{
+    display:flex;
+    gap:10px;
+    margin-top:18px;
+}
+
+.buttons button{
+    flex:1;
+    border:none;
+    color:white;
+    padding:11px;
+    border-radius:10px;
+    cursor:pointer;
+}
+
+.details-btn{
+    background:#2563eb;
+}
+
+.delete-btn{
+    background:#ef4444;
+}
+
+.modal{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.7);
+    justify-content:center;
+    align-items:center;
+    z-index:999;
+}
+
+.modal-content{
+    width:90%;
+    max-width:700px;
+    max-height:85vh;
+    overflow:auto;
+    background:#1e293b;
+    border-radius:18px;
+    padding:25px;
+}
+
+.close{
+    float:left;
+    cursor:pointer;
+    font-size:30px;
+    color:#ef4444;
+}
+
+.stats{
+    margin-top:30px;
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:20px;
+}
+
+.stat-box{
+    background:rgba(255,255,255,.08);
+    backdrop-filter:blur(18px);
+    border-radius:15px;
+    padding:20px;
+    text-align:center;
+}
+
+@media(max-width:700px){
+
+.header{
+    flex-direction:column;
+}
+
+.toolbar{
+    flex-direction:column;
+}
+
+.buttons{
+    flex-direction:column;
+}
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">
+
+<button class="home-btn" onclick="location.href='dd.html'">
+🏠 الصفحة الرئيسية
+</button>
+
+<h1>📦 الطلبات المكتملة</h1>
+
+<div class="counter">
+عدد الطلبات :
+<span id="ordersCount">0</span>
+</div>
+
+</div>
+
+<div class="toolbar">
+
+<div class="search-box">
+<input
+type="text"
+id="searchInput"
+placeholder="ابحث باسم الزبون أو رقم الهاتف">
+</div>
+
+<button class="duration-btn">
+⏳ حسب مدة الإرسال
+</button>
+
+<button class="date-btn">
+📅 حسب تاريخ الإكمال
+</button>
+
+<button class="price-btn">
+💰 حسب السعر
+</button>
+
+<button class="profit-btn">
+📈 حسب الربح
+</button>
+
+</div>
+
+<div id="completedOrders">
+
+    <!-- يتم إنشاء بطاقات الطلبات هنا بواسطة JavaScript -->
+
+</div>
+
+<!-- نافذة التفاصيل -->
+<div id="detailsModal" class="modal">
+
+    <div class="modal-content">
+
+        <span class="close" onclick="closeDetails()">&times;</span>
+
+        <h2>📦 تفاصيل الطلب</h2>
+
+        <div id="detailsContent">
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- الإحصائيات -->
+
+<div class="stats">
+
+    <div class="stat-box">
+        <h2 id="ordersCountBottom">0</h2>
+        <p>عدد الطلبات المكتملة</p>
+    </div>
+
+    <div class="stat-box">
+        <h2 id="totalSales">0 دج</h2>
+        <p>إجمالي المبيعات</p>
+    </div>
+
+    <div class="stat-box">
+        <h2 id="totalProfit">0 دج</h2>
+        <p>إجمالي الأرباح</p>
+    </div>
+
+</div>
+
+<script>
+
+let completedOrders = JSON.parse(localStorage.getItem("completedOrders")) || [];
+
+const container = document.getElementById("completedOrders");
+const searchInput = document.getElementById("searchInput");
+
+let currentOrders = [...completedOrders];
+
+function renderOrders(data = currentOrders){
+
+    container.innerHTML = "";
+
+    let totalSales = 0;
+    let totalProfit = 0;
+
+    if(data.length === 0){
+
+        container.innerHTML = `
+        <div style="
+            grid-column:1/-1;
+            text-align:center;
+            padding:40px;
+            font-size:22px;">
+            لا توجد طلبات مكتملة
+        </div>`;
+
+        document.getElementById("ordersCount").textContent = 0;
+        document.getElementById("ordersCountBottom").textContent = 0;
+        document.getElementById("totalSales").textContent = "0 دج";
+        document.getElementById("totalProfit").textContent = "0 دج";
+
+        return;
+    }
+
+    data.forEach((o,index)=>{
+
+        totalSales += Number(o.total || 0);
+        totalProfit += Number(o.profit || 0);
+
+        let productsHTML = "";
+
+        o.products.forEach(p=>{
+
+            productsHTML += `
+            <li>
+                ${p.name}
+                × ${p.qty}
+                = ${p.qty * p.price} دج
+            </li>`;
+        });
+
+        container.innerHTML += `
+
+        <div class="order-card">
+
+            <h3>${o.orderName}</h3>
+
+            <p>👤 ${o.customerName}</p>
+
+            <p>📞 ${o.phone}</p>
+
+            <p>📍 ${o.wilaya} - ${o.commune}</p>
+
+            <p>🕒 ${o.date}</p>
+
+            <p>✅ ${o.completedDate || "-"}</p>
+
+            <p>
+                💰 <b>${o.total} دج</b>
+            </p>
+
+            <p>
+                📈 <b>${o.profit} دج</b>
+            </p>
+
+            <div class="buttons">
+
+                <button
+                    class="details-btn"
+                    onclick="showDetails(${index})">
+
+                    التفاصيل
+
+                </button>
+
+                <button
+                    class="delete-btn"
+                    onclick="deleteCompleted(${index})">
+
+                    حذف
+
+                </button>
+
+            </div>
+
+        </div>
+
+        `;
+
+    });
+
+    document.getElementById("ordersCount").textContent = data.length;
+
+    document.getElementById("ordersCountBottom").textContent = data.length;
+
+    document.getElementById("totalSales").textContent =
+        totalSales + " دج";
+
+    document.getElementById("totalProfit").textContent =
+        totalProfit + " دج";
+
+}
+
+// ======================
+// البحث
+// ======================
+
+searchInput.addEventListener("input", function(){
+
+    let value = this.value.trim().toLowerCase();
+
+    currentOrders = completedOrders.filter(order =>
+
+        order.customerName.toLowerCase().includes(value) ||
+
+        order.phone.toLowerCase().includes(value)
+
+    );
+
+    renderOrders(currentOrders);
+
+});
+
+// ======================
+// ترتيب حسب مدة الإرسال
+// ======================
+
+document.querySelector(".duration-btn").onclick = function(){
+
+    currentOrders.sort((a,b)=>{
+
+        return new Date(a.date) - new Date(b.date);
+
+    });
+
+    renderOrders(currentOrders);
+
+};
+
+// ======================
+// ترتيب حسب تاريخ الإكمال
+// ======================
+
+document.querySelector(".date-btn").onclick = function(){
+
+    currentOrders.sort((a,b)=>{
+
+        return new Date(b.completedDate) - new Date(a.completedDate);
+
+    });
+
+    renderOrders(currentOrders);
+
+};
+
+// ======================
+// ترتيب حسب السعر
+// ======================
+
+document.querySelector(".price-btn").onclick = function(){
+
+    currentOrders.sort((a,b)=>{
+
+        return b.total - a.total;
+
+    });
+
+    renderOrders(currentOrders);
+
+};
+
+// ======================
+// ترتيب حسب الربح
+// ======================
+
+document.querySelector(".profit-btn").onclick = function(){
+
+    currentOrders.sort((a,b)=>{
+
+        return b.profit - a.profit;
+
+    });
+
+    renderOrders(currentOrders);
+
+};
+
+function showDetails(index){
+
+    let o = currentOrders[index];
+
+    let products = "";
+
+    o.products.forEach(p=>{
+
+        products += `
+        <li style="margin-bottom:8px;">
+            ${p.name}
+            - ${p.qty} × ${p.price} دج
+            = ${p.qty * p.price} دج
+        </li>`;
+    });
+
+    document.getElementById("detailsContent").innerHTML = `
+
+        <p><b>📦 اسم الطلب:</b> ${o.orderName}</p>
+
+        <p><b>👤 الزبون:</b> ${o.customerName}</p>
+
+        <p><b>📞 الهاتف:</b> ${o.phone}</p>
+
+        <p><b>📍 الولاية:</b> ${o.wilaya}</p>
+
+        <p><b>🏘 البلدية:</b> ${o.commune}</p>
+
+        <p><b>💳 حالة الدفع:</b> ${o.paymentStatus}</p>
+
+        <p><b>🚚 نوع التوصيل:</b> ${o.deliveryType}</p>
+
+        <p><b>📦 العنوان:</b> ${o.deliveryAddress}</p>
+
+        <p><b>📝 الملاحظات:</b> ${o.extra || "لا توجد"}</p>
+
+        <hr>
+
+        <ul>
+
+            ${products}
+
+        </ul>
+
+        <hr>
+
+        <p><b>💰 المجموع:</b> ${o.total} دج</p>
+
+        <p><b>📈 الربح:</b> ${o.profit} دج</p>
+
+        <p><b>🕒 تاريخ الإرسال:</b> ${o.date}</p>
+
+        <p><b>✅ تاريخ الإكمال:</b> ${o.completedDate}</p>
+
+    `;
+
+    document.getElementById("detailsModal").style.display = "flex";
+
+}
+
+function closeDetails(){
+
+    document.getElementById("detailsModal").style.display = "none";
+
+}
+
+window.onclick = function(e){
+
+    if(e.target.id == "detailsModal"){
+
+        closeDetails();
+
+    }
+
+}
+
+function deleteCompleted(index){
+
+    if(!confirm("هل تريد حذف هذا الطلب نهائياً؟")) return;
+
+    let order = currentOrders[index];
+
+    let realIndex = completedOrders.indexOf(order);
+
+    if(realIndex > -1){
+
+        completedOrders.splice(realIndex,1);
+
+    }
+
+    localStorage.setItem(
+        "completedOrders",
+        JSON.stringify(completedOrders)
+    );
+
+    currentOrders = [...completedOrders];
+
+    renderOrders();
+
+}
+
+renderOrders();
+
+</script>
+
+</body>
+</html>

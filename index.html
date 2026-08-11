@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الصفحة الرئيسية</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Tahoma, Arial, sans-serif;
+}
+
+body{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(135deg,#0f172a,#1e293b,#334155);
+}
+
+.container{
+    text-align:center;
+    background:rgba(255,255,255,0.08);
+    backdrop-filter:blur(15px);
+    padding:50px;
+    border-radius:25px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.3);
+    width:90%;
+    max-width:500px;
+}
+
+h1{
+    color:white;
+    margin-bottom:15px;
+    font-size:2.5rem;
+}
+
+p{
+    color:#dbeafe;
+    margin-bottom:35px;
+    font-size:1.1rem;
+}
+
+.btn{
+    display:inline-block;
+    padding:15px 40px;
+    background:linear-gradient(45deg,#3b82f6,#06b6d4);
+    color:white;
+    text-decoration:none;
+    font-size:1.2rem;
+    border-radius:50px;
+    transition:0.3s;
+    box-shadow:0 5px 15px rgba(59,130,246,0.4);
+}
+
+.btn:hover{
+    transform:translateY(-5px);
+    box-shadow:0 10px 25px rgba(59,130,246,0.6);
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>مرحباً بك</h1>
+    <p>إدارة المنتجات والطلبات بسهولة.</p>
+
+    <a href="dd.html" class="btn">
+        الذهاب إلى الطلبيات
+    </a>
+</div>
+
+</body>
+</html>

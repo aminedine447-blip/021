@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>قائمة الطلبات</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Tahoma;
+}
+
+body{
+    background:linear-gradient(135deg,#0f172a,#1e293b,#334155);
+    color:white;
+    padding:20px;
+}
+
+.container{
+    max-width:900px;
+    margin:auto;
+}
+
+h2{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+/* الطلب */
+.order{
+    background:rgba(255,255,255,0.12);
+    padding:15px;
+    border-radius:15px;
+    margin-bottom:15px;
+}
+
+/* المنتجات داخل الطلب */
+.products-list{
+    margin-top:10px;
+    padding-right:15px;
+}
+
+.products-list li{
+    margin-bottom:5px;
+}
+
+/* معلومات */
+.info{
+    margin-top:10px;
+    font-size:14px;
+    opacity:0.9;
+}
+
+.total{
+    margin-top:10px;
+    font-size:18px;
+    font-weight:bold;
+}
+
+button{
+    padding:6px 10px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    margin-top:10px;
+}
+
+.del{
+    background:#ef4444;
+    color:white;
+}
+
+.done{
+    background:#22c55e;
+    color:#fff;
+    border:none;
+    border-radius:8px;
+    padding:5px 10px;
+    cursor:pointer;
+}
+
+.done:hover{
+    background:#16a34a;
+}
+
+/* نافذة إضافة المنتج */
+.modal{
+    display:none;
+    position:fixed;
+    top:0;
+    right:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,.6);
+    justify-content:center;
+    align-items:center;
+    z-index:9999;
+}
+
+.modal-content{
+    width:350px;
+    max-width:90%;
+    background:#1e293b;
+    padding:20px;
+    border-radius:15px;
+    text-align:center;
+    box-shadow:0 10px 30px rgba(0,0,0,.5);
+}
+
+.modal-content h3{
+    margin-bottom:15px;
+}
+
+.modal-content select,
+.modal-content input{
+    width:100%;
+    padding:10px;
+    margin:8px 0;
+    border:none;
+    border-radius:10px;
+    background:#334155;
+    color:#fff;
+    font-size:16px;
+}
+
+.modal-content select:focus,
+.modal-content input:focus{
+    outline:none;
+}
+
+.modal-content button{
+    width:45%;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>📋 قائمة الطلبات</h2>
+
+<div id="orders"></div>
+
+</div>
+<!-- نافذة إضافة منتج -->
+<div id="addProductModal" class="modal">
+
+    <div class="modal-content">
+
+        <h3>➕ إضافة منتج</h3>
+
+        <select id="productSelect"></select>
+
+        <input
+            type="number"
+            id="productQty"
+            placeholder="الكمية"
+            min="1"
+            value="1">
+
+        <div style="margin-top:15px">
+
+            <button class="done" onclick="confirmAddProduct()">
+                إضافة
+            </button>
+
+            <button class="del" onclick="closeProductModal()">
+                إلغاء
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+<script>
+
+let orders = JSON.parse(localStorage.getItem("orders")) || [];
+let products = JSON.parse(localStorage.getItem("products")) || [];
+let currentOrderIndex = -1;
+function renderOrders(){
+
+    let container = document.getElementById("orders");
+    container.innerHTML = "";
+
+    if(orders.length === 0){
+        container.innerHTML = "<p style='text-align:center'>لا توجد طلبات بعد</p>";
+        return;
+    }
+
+    orders.forEach((o,index)=>{
+
+        let productsHTML = "";
+
+        o.products.forEach(p=>{
+
+productsHTML += `
+<li style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;">
+
+    <span>
+        ${p.name} - ${p.qty} × ${p.price} دج
+        = ${p.qty * p.price} دج
+    </span>
+
+    <button class="done"
+        onclick="completeBook(${index},${o.products.indexOf(p)})">
+
+        ${p.completed ? "+" : "-"}
+
+    </button>
+
+</li>
+`;
+
+        });
+
+        container.innerHTML += `
+        <div class="order">
+
+            <h3>📦 ${o.orderName}</h3>
+
+            <div class="info">
+
+                👤 ${o.customerName}<br>
+
+                📞 ${o.phone}<br>
+
+                📍 ${o.wilaya} - ${o.commune}<br>
+
+                💳 حالة الدفع: ${o.paymentStatus}<br>
+
+                🚚 نوع التوصيل: ${o.deliveryType}<br>
+
+                📦 العنوان: ${o.deliveryAddress}<br>
+
+                📝 ملاحظات: ${o.extra || "لا توجد"}<br>
+
+                🕒 ${o.date}
+
+            </div>
+
+            <ul class="products-list">
+                ${productsHTML}
+            </ul>
+
+            <div class="total">
+                💰 المجموع: ${o.total} دج<br>
+                📈 الربح: ${o.profit} دج
+            </div>
+
+            <button class="del" onclick="deleteOrder(${index})">
+                🗑 حذف الطلب
+            </button>
+
+            <button class="done" onclick="moveToCompleted(${index})">
+                ✅ واي كملت
+            </button>
+			
+			<button class="done" onclick="addProductToOrder(${index})">
+                ➕ إضافة منتج
+            </button>
+
+        </div>
+        `;
+
+    });
+
+}
+
+function deleteOrder(index){
+
+    if(confirm("هل تريد حذف هذه الطلبية؟")){
+
+        orders.splice(index,1);
+
+        localStorage.setItem("orders", JSON.stringify(orders));
+
+function addProductToOrder(orderIndex){
+
+    currentOrderIndex = orderIndex;
+
+    let select = document.getElementById("productSelect");
+
+    select.innerHTML = "";
+
+    products.forEach(p=>{
+
+        select.innerHTML += `
+            <option value="${p.id}">
+                ${p.name} - ${p.price} دج
+            </option>
+        `;
+
+    });
+
+    document.getElementById("productQty").value = 1;
+
+    document.getElementById("addProductModal").style.display = "flex";
+}
+
+function closeProductModal(){
+
+    document.getElementById("addProductModal").style.display = "none";
+
+}
+
+function confirmAddProduct(){
+
+    let productId = Number(document.getElementById("productSelect").value);
+    let qty = Number(document.getElementById("productQty").value);
+
+    if(qty < 1){
+        alert("أدخل كمية صحيحة");
+        return;
+    }
+
+    let product = products.find(p=>p.id===productId);
+
+    if(!product) return;
+
+    orders[currentOrderIndex].products.push({
+        name: product.name,
+        price: product.price,
+        qty: qty,
+        completed:false
+    });
+
+    orders[currentOrderIndex].total += product.price * qty;
+    orders[currentOrderIndex].profit += product.profit * qty;
+
+    localStorage.setItem("orders", JSON.stringify(orders));
+
+    closeProductModal();
+
+    renderOrders();
+}
+        renderOrders();
+
+    }
+
+}
+
+function addProductToOrder(orderIndex){
+
+    let name = prompt("اسم المنتج:");
+
+    if(!name) return;
+
+    let price = Number(prompt("سعر المنتج:"));
+
+    if(isNaN(price)) return;
+
+    let qty = Number(prompt("الكمية:"));
+
+    if(isNaN(qty) || qty <= 0) return;
+
+    let product = {
+        name: name,
+        price: price,
+        qty: qty,
+        completed: false
+    };
+
+    orders[orderIndex].products.push(product);
+
+    // تحديث المجموع
+    orders[orderIndex].total += price * qty;
+
+    // الربح (يمكن تعديله إذا أردت حسابه بطريقة أخرى)
+    if(typeof orders[orderIndex].profit === "number"){
+        orders[orderIndex].profit += price * qty;
+    }
+
+    localStorage.setItem("orders", JSON.stringify(orders));
+
+    renderOrders();
+}
+
+function moveToCompleted(index){
+
+    if(!confirm("هل أنت متأكد من أن هذا الطلب اكتمل؟")){
+        return;
+    }
+
+    let completedOrders =
+        JSON.parse(localStorage.getItem("completedOrders")) || [];
+
+    orders[index].completedDate = new Date().toLocaleString("ar-DZ");
+
+    completedOrders.push(orders[index]);
+
+    localStorage.setItem(
+        "completedOrders",
+        JSON.stringify(completedOrders)
+    );
+
+    orders.splice(index,1);
+
+    localStorage.setItem(
+        "orders",
+        JSON.stringify(orders)
+    );
+
+    renderOrders();
+
+}
+
+renderOrders();
+
+function completeBook(orderIndex, productIndex){
+
+    orders[orderIndex].products[productIndex].completed =
+        !orders[orderIndex].products[productIndex].completed;
+
+    localStorage.setItem("orders", JSON.stringify(orders));
+
+    renderOrders();
+
+}
+
+
+
+</script>
+
+<a href="dd.html">
+  <button>العودة إلى الصفحة الرئيسية</button>
+</a>
+
+<a href="complete_orders.html" >
+  <button>الطلبات المكتملة</button>
+</a>
+</body>
+</html>
